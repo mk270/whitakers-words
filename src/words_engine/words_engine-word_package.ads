@@ -58,6 +58,12 @@ package Words_Engine.Word_Package is
 
    function Equ (C, D : Character) return Boolean;
 
+   --  True if Meaning (trimmed) begins "(w/-" & Packon & ")", i.e. it
+   --  names exactly this packon and not merely one it is a prefix of.
+   function Meaning_Names_Packon
+     (Meaning : String;
+      Packon  : String) return Boolean;
+
    function Gtu (C, D : Character) return Boolean;
 
    function Ltu (S, T : String) return Boolean;

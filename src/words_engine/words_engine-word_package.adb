@@ -39,6 +39,18 @@ package body Words_Engine.Word_Package is
 
    Inflections_Sections_File : Lel_Section_Io.File_Type;
 
+   function Meaning_Names_Packon
+     (Meaning : String;
+      Packon  : String) return Boolean is
+      Wanted : constant String := "(w/-" & Packon & ")";
+   begin
+      --  Check the length first: a meaning shorter than Wanted must
+      --  be rejected, not indexed.
+      return Meaning'Length >= Wanted'Length and then
+        Meaning (Meaning'First .. Meaning'First + Wanted'Length - 1)
+          = Wanted;
+   end Meaning_Names_Packon;
+
    procedure Pause (Output : Ada.Text_IO.File_Type) is
       Pause_Line : String (1 .. 300);
       Pause_Last : Integer := 0;
@@ -1399,8 +1411,6 @@ package body Words_Engine.Word_Package is
                Xword : constant String :=
                  Subtract_Tackon (Input_Word, Packons (K));
                Word : String (1 .. Xword'Length) := Xword;
-               Packon_Length : constant Integer :=
-                 Trim (Packons (K).Tack)'Length;
                Last_Of_Word : Character := Word (Word'Last);
                Length_Of_Word   : constant Integer := Word'Length;
             begin
@@ -1477,10 +1487,8 @@ package body Words_Engine.Word_Package is
                         Mean := De.Mean;
 
                         --  Does attached PACKON agree
-                        if Trim (Mean)(1 .. 4) = "(w/-" and then
-                          Trim (Mean)(5 .. 4 + Packon_Length) =
-                          Trim (Packons (K).Tack) and then
-                          Trim (Mean)(5 + Packon_Length) = ')'
+                        if Meaning_Names_Packon
+                          (Trim (Mean), Trim (Packons (K).Tack))
                         then
                            if Pdl (J).Ds.Part.Pack.Decl =
                              Sl (M).IR.Qual.Pron.Decl
