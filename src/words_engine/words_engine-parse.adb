@@ -563,7 +563,7 @@ is
                --  PDL holds another word's hits, so look LESS up even in the
                --  fixes-only pass
                Words_Mdev (Do_Only_Fixes) := False;
-               Word_Package.Word (Less, Pa, Pa_Last);
+               Word_Package.Word (Less, Pa, Pa_Last, Pdl_Hits);
                Words_Mdev (Do_Only_Fixes) := Save_Do_Only_Fixes;
 
                if Pa_Last = 0  then
@@ -593,7 +593,7 @@ is
                --WORDS_MODE (DO_FIXES) := SAVE_DO_FIXES;
 
                Words_Mdev (Do_Only_Fixes) := True;
-               Word (Input_Word, Pa, Pa_Last);
+               Word (Input_Word, Pa, Pa_Last, Pdl_Hits);
                Words_Mdev (Do_Only_Fixes) := Save_Do_Only_Fixes;
 
                if Pa_Last > Entering_Pa_Last  then
@@ -666,7 +666,7 @@ is
       --  Do straight WORDS without FIXES/TRICKS, is the word in the dictionary
       Words_Mode (Do_Fixes) := False;
       Roman_Numerals (Input_Word, Pa, Pa_Last, Xp);
-      Word (Input_Word, Pa, Pa_Last);
+      Word (Input_Word, Pa, Pa_Last, Pdl_Hits);
 
       if Pa_Last = 0  then
          Try_Slury (Input_Word, Pa, Pa_Last, Line_Number, Word_Number, Xp);
@@ -696,7 +696,7 @@ is
       --  Now with only fixes
       if Pa_Last = 0  and then Words_Mode (Do_Fixes) then
          Words_Mdev (Do_Only_Fixes) := True;
-         Word (Input_Word, Pa, Pa_Last);
+         Word (Input_Word, Pa, Pa_Last, Pdl_Hits);
 
          Perform_Syncope (Input_Word, Pa, Pa_Last, Xp);
 

@@ -621,7 +621,8 @@ package body Words_Engine.Word_Package is
 
    procedure Word (Raw_Word : in String;
                    Pa       : in out Parse_Array;
-                   Pa_Last  : in out Integer)
+                   Pa_Last  : in out Integer;
+                   Pdl_Hits : in out Dictionary_Hits)
    is
       Input_Word : constant String  := Lower_Case (Raw_Word);
       Pa_Save    : constant Integer := Pa_Last;
@@ -1678,7 +1679,7 @@ package body Words_Engine.Word_Package is
             begin
                --TEXT_IO.PUT_LINE ("LESS = " & LESS);
                if Less  /= Input_Word  then       --  LESS is less
-                  Word (Less, Pa, Pa_Last);
+                  Word (Less, Pa, Pa_Last, Pdl_Hits);
 
                   if Pa_Last > Entering_Pa_Last  then
                      --  we have a possible word

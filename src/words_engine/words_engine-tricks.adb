@@ -86,7 +86,8 @@ package body Words_Engine.Tricks is
             Pa_Last := Pa_Last + 1;
             Pa (Pa_Last) := ("Syncope  ii => ivi", Syncope_Inflection_Record,
               Yyy, Null_MNPC);
-            Word (S (S'First .. I) & "v" & S (I + 1 .. S'Last), Pa, Pa_Last);
+            Word (S (S'First .. I) & "v" & S (I + 1 .. S'Last),
+              Pa, Pa_Last, Pdl_Hits);
             if Pa_Last > Pa_Save + 1  then
                exit;
             end if;
@@ -119,7 +120,7 @@ package body Words_Engine.Tricks is
                  ("Syncope   s => vis", Syncope_Inflection_Record,
                  Yyy, Null_MNPC);
                Word (S (S'First .. I) & "vi" & S (I + 1 .. S'Last),
-                 Pa, Pa_Last);
+                 Pa, Pa_Last, Pdl_Hits);
                if Pa_Last > Pa_Save + 1  then
                   exit;               --  Exit loop here if SYNCOPE found hit
                end if;
@@ -152,7 +153,7 @@ package body Words_Engine.Tricks is
                Pa (Pa_Last) := ("Syncope   r => v.r", Syncope_Inflection_Record,
                  Yyy, Null_MNPC);
                Word (S (S'First .. I) & "ve" & S (I + 1 .. S'Last),
-                 Pa, Pa_Last);
+                 Pa, Pa_Last, Pdl_Hits);
                if Pa_Last > Pa_Save + 1  then
                   exit;
                end if;
@@ -179,7 +180,8 @@ package body Words_Engine.Tricks is
             Pa_Last := Pa_Last + 1;
             Pa (Pa_Last) := ("Syncope  ier=>iver", Syncope_Inflection_Record,
               Yyy, Null_MNPC);
-            Word (S (S'First .. I) & "v" & S (I + 1 .. S'Last), Pa, Pa_Last);
+            Word (S (S'First .. I) & "v" & S (I + 1 .. S'Last),
+              Pa, Pa_Last, Pdl_Hits);
             if Pa_Last > Pa_Save + 1  then
                exit;
             end if;
@@ -211,7 +213,7 @@ package body Words_Engine.Tricks is
                  ("Syncope s/x => +is", Syncope_Inflection_Record,
                  Yyy, Null_MNPC);
                Word (S (S'First .. I) & "is" & S (I + 1 .. S'Last),
-                 Pa, Pa_Last);
+                 Pa, Pa_Last, Pdl_Hits);
                if Pa_Last > Pa_Save + 1  then
                   exit;               --  Exit loop here if SYNCOPE found hit
                end if;
@@ -265,7 +267,7 @@ package body Words_Engine.Tricks is
       procedure Tword (W : String;
                        Pa : in out Parse_Array; Pa_Last : in out Integer) is
       begin
-         Word_Package.Word (W, Pa, Pa_Last);
+         Word_Package.Word (W, Pa, Pa_Last, Pdl_Hits);
          Syncope (W, Pa, Pa_Last, Xp);
       end Tword;
 
@@ -426,7 +428,7 @@ package body Words_Engine.Tricks is
             Pa (Pa_Last) := (Head ("Word mod iis -> is", Max_Stem_Size),
               Null_Inflection_Record,
               Xxx, Null_MNPC);
-            Word (S (S'First .. S'Last - 2) & "iis", Pa, Pa_Last);
+            Word (S (S'First .. S'Last - 2) & "iis", Pa, Pa_Last, Pdl_Hits);
             if Pa_Last > Pa_Save + 1 then
                I := Pa_Last;
                while I > Pa_Save + 1  loop
@@ -526,7 +528,7 @@ package body Words_Engine.Tricks is
                Remember_Syncope := True;
                Words_Mdev (Do_Syncope) := False;
             end if;
-            Word_Package.Word (W, Pa, Pa_Last);
+            Word_Package.Word (W, Pa, Pa_Last, Pdl_Hits);
             if Remember_Syncope  then
                Words_Mdev (Do_Syncope) := True;
             end if;
@@ -834,7 +836,7 @@ package body Words_Engine.Tricks is
          Save_Use_Prefixes : constant Boolean := Words_Mdev (Use_Prefixes);
       begin
          Words_Mdev (Use_Prefixes) := False;
-         Word_Package.Word (W, Pa, Pa_Last);
+         Word_Package.Word (W, Pa, Pa_Last, Pdl_Hits);
          Syncope (W, Pa, Pa_Last, Xp);
          Words_Mdev (Use_Prefixes) := Save_Use_Prefixes;
       end Tword;

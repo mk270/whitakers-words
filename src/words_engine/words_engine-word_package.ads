@@ -90,7 +90,8 @@ package Words_Engine.Word_Package is
                                   Restriction : Dict_Restriction := Regular);
 
    procedure Word (Raw_Word : in String;
-                   Pa : in out Parse_Array; Pa_Last : in out Integer);
+                   Pa : in out Parse_Array; Pa_Last : in out Integer;
+                   Pdl_Hits : in out Dictionary_Hits);
 
    procedure Change_Language (C : Character);
 
