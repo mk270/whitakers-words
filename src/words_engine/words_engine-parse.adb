@@ -498,7 +498,8 @@ is
    procedure Perform_Syncope (Input_Word : in     String;
                               Pa         : in out Parse_Array;
                               Pa_Last    : in out Integer;
-                              Xp         : in out Explanations)
+                              Xp         : in out Explanations;
+                              Pdl_Hits   : in out Dictionary_Hits)
    is
       Sypa : Parse_Array (1 .. Syncope_Max) := (others => Null_Parse_Record);
       Sypa_Last : Integer := 0;
@@ -530,7 +531,8 @@ is
                        Have_Done_Enclitic : in out Boolean;
                        Pa                 : in out Parse_Array;
                        Pa_Last            : in out Integer;
-                       Xp                 : in out Explanations) is
+                       Xp                 : in out Explanations;
+                       Pdl_Hits           : in out Dictionary_Hits) is
       Save_Do_Only_Fixes : constant Boolean := Words_Mdev (Do_Only_Fixes);
       Enclitic_Limit : Integer := 4;
       Try : constant String := Lower_Case (Input_Word);
@@ -588,7 +590,7 @@ is
                   end if;
                end loop;
 
-               Perform_Syncope (Less, Pa, Pa_Last, Xp);
+               Perform_Syncope (Less, Pa, Pa_Last, Xp, Pdl_Hits);
 
                --  Restore FIXES
                --WORDS_MODE (DO_FIXES) := SAVE_DO_FIXES;
@@ -620,7 +622,8 @@ is
                               Have_Done_Enclitic :        Boolean;
                               Trpa               : in out Parse_Array;
                               Trpa_Last          : in out Integer;
-                              Xp                 : in out Explanations) is
+                              Xp                 : in out Explanations;
+                              Pdl_Hits           : in out Dictionary_Hits) is
       Try : constant String := Lower_Case (Input_Word);
    begin
       if Have_Done_Enclitic then
@@ -659,7 +662,8 @@ is
                    Have_Done_Enclitic : in out Boolean;
                    Pa                 : in out Parse_Array;
                    Pa_Last            : in out Integer;
-                   Xp                 : in out Explanations)
+                   Xp                 : in out Explanations;
+                   Pdl_Hits           : in out Dictionary_Hits)
    is
       --  This is the core logic of the program, everything else is details
       Save_Do_Fixes : constant Boolean := Words_Mode (Do_Fixes);
@@ -685,13 +689,13 @@ is
       end loop;
 
       --  Pure SYNCOPE
-      Perform_Syncope (Input_Word, Pa, Pa_Last, Xp);
+      Perform_Syncope (Input_Word, Pa, Pa_Last, Xp, Pdl_Hits);
 
       --  There may be a valid simple parse, if so it is most probable
       --  But I have to allow for the possibility that -que is answer,
       --  not colloque V
       Enclitic (Input_Word, Entering_Pa_Last, Have_Done_Enclitic, Pa, Pa_Last,
-                Xp);
+                Xp, Pdl_Hits);
 
       --  Restore FIXES
       Words_Mode (Do_Fixes) := Save_Do_Fixes;
@@ -701,10 +705,10 @@ is
          Words_Mdev (Do_Only_Fixes) := True;
          Word (Input_Word, Pa, Pa_Last, Pdl_Hits);
 
-         Perform_Syncope (Input_Word, Pa, Pa_Last, Xp);
+         Perform_Syncope (Input_Word, Pa, Pa_Last, Xp, Pdl_Hits);
 
          Enclitic (Input_Word, Entering_Pa_Last, Have_Done_Enclitic,
-           Pa, Pa_Last, Xp);
+           Pa, Pa_Last, Xp, Pdl_Hits);
 
          Words_Mdev (Do_Only_Fixes) := Save_Do_Only_Fixes;
       end if;
@@ -892,6 +896,7 @@ is
       Have_Done_Enclitic : Boolean := False;
       Used_Next_Word : Boolean := False;
       Xp : Explanations; -- to store the previously global state
+      Pdl_Hits : Dictionary_Hits;  -- starts empty for every word
    begin   --  PARSE
       Xp.Xxx_Meaning := Null_Meaning_Type;
 
@@ -905,7 +910,8 @@ is
       Pa_Last := 0;
       Word_Number := Word_Number + 1;
 
-      Pass (Input_Word, Entering_Pa_Last, Have_Done_Enclitic, Pa, Pa_Last, Xp);
+      Pass (Input_Word, Entering_Pa_Last, Have_Done_Enclitic, Pa, Pa_Last,
+            Xp, Pdl_Hits);
 
       --if (PA_LAST = 0) or DO_TRICKS_ANYWAY  then
       --  WORD failed, try to modify the word
@@ -920,7 +926,7 @@ is
               Word_Number, Xp, Pdl_Hits);
             if Trpa_Last = 0  then
                Tricks_Enclitic (Input_Word, Entering_Trpa_Last,
-                 Have_Done_Enclitic, Trpa, Trpa_Last, Xp);
+                 Have_Done_Enclitic, Trpa, Trpa_Last, Xp, Pdl_Hits);
             end if;
             Words_Mode (Do_Tricks) := True;   --  Turn it back on
          end if;
