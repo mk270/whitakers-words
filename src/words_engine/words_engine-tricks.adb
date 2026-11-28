@@ -57,7 +57,7 @@ package body Words_Engine.Tricks is
                       Pa      : in out Parse_Array;
                       Pa_Last : in out Integer;
                       Xp      : in out Explanations;
-                      Pdl_Hits : in out Dictionary_Hits)
+                      Hits    : in out Dictionary_Hits)
    is
       S  : constant String (1 .. W'Length) := Lower_Case (W);
       Pa_Save : constant Integer := Pa_Last;
@@ -88,7 +88,7 @@ package body Words_Engine.Tricks is
             Pa (Pa_Last) := ("Syncope  ii => ivi", Syncope_Inflection_Record,
               Yyy, Null_MNPC);
             Word (S (S'First .. I) & "v" & S (I + 1 .. S'Last),
-              Pa, Pa_Last, Pdl_Hits);
+              Pa, Pa_Last, Hits);
             if Pa_Last > Pa_Save + 1  then
                exit;
             end if;
@@ -121,7 +121,7 @@ package body Words_Engine.Tricks is
                  ("Syncope   s => vis", Syncope_Inflection_Record,
                  Yyy, Null_MNPC);
                Word (S (S'First .. I) & "vi" & S (I + 1 .. S'Last),
-                 Pa, Pa_Last, Pdl_Hits);
+                 Pa, Pa_Last, Hits);
                if Pa_Last > Pa_Save + 1  then
                   exit;               --  Exit loop here if SYNCOPE found hit
                end if;
@@ -154,7 +154,7 @@ package body Words_Engine.Tricks is
                Pa (Pa_Last) := ("Syncope   r => v.r", Syncope_Inflection_Record,
                  Yyy, Null_MNPC);
                Word (S (S'First .. I) & "ve" & S (I + 1 .. S'Last),
-                 Pa, Pa_Last, Pdl_Hits);
+                 Pa, Pa_Last, Hits);
                if Pa_Last > Pa_Save + 1  then
                   exit;
                end if;
@@ -182,7 +182,7 @@ package body Words_Engine.Tricks is
             Pa (Pa_Last) := ("Syncope  ier=>iver", Syncope_Inflection_Record,
               Yyy, Null_MNPC);
             Word (S (S'First .. I) & "v" & S (I + 1 .. S'Last),
-              Pa, Pa_Last, Pdl_Hits);
+              Pa, Pa_Last, Hits);
             if Pa_Last > Pa_Save + 1  then
                exit;
             end if;
@@ -214,7 +214,7 @@ package body Words_Engine.Tricks is
                  ("Syncope s/x => +is", Syncope_Inflection_Record,
                  Yyy, Null_MNPC);
                Word (S (S'First .. I) & "is" & S (I + 1 .. S'Last),
-                 Pa, Pa_Last, Pdl_Hits);
+                 Pa, Pa_Last, Hits);
                if Pa_Last > Pa_Save + 1  then
                   exit;               --  Exit loop here if SYNCOPE found hit
                end if;
@@ -258,7 +258,7 @@ package body Words_Engine.Tricks is
       Line_Number : Integer;
       Word_Number : Integer;
       Xp          : in out Explanations;
-      Pdl_Hits    : in out Dictionary_Hits)
+      Hits        : in out Dictionary_Hits)
    is
       --  Since the chances are 1/1000 that we have one,
       --  Ignore the possibility of two in the same word
@@ -269,8 +269,8 @@ package body Words_Engine.Tricks is
       procedure Tword (W : String;
                        Pa : in out Parse_Array; Pa_Last : in out Integer) is
       begin
-         Word_Package.Word (W, Pa, Pa_Last, Pdl_Hits);
-         Syncope (W, Pa, Pa_Last, Xp, Pdl_Hits);
+         Word_Package.Word (W, Pa, Pa_Last, Hits);
+         Syncope (W, Pa, Pa_Last, Xp, Hits);
       end Tword;
 
       procedure Flip (X1, X2 : String; Explanation : String := "") is
@@ -430,7 +430,7 @@ package body Words_Engine.Tricks is
             Pa (Pa_Last) := (Head ("Word mod iis -> is", Max_Stem_Size),
               Null_Inflection_Record,
               Xxx, Null_MNPC);
-            Word (S (S'First .. S'Last - 2) & "iis", Pa, Pa_Last, Pdl_Hits);
+            Word (S (S'First .. S'Last - 2) & "iis", Pa, Pa_Last, Hits);
             if Pa_Last > Pa_Save + 1 then
                I := Pa_Last;
                while I > Pa_Save + 1  loop
@@ -530,7 +530,7 @@ package body Words_Engine.Tricks is
                Remember_Syncope := True;
                Words_Mdev (Do_Syncope) := False;
             end if;
-            Word_Package.Word (W, Pa, Pa_Last, Pdl_Hits);
+            Word_Package.Word (W, Pa, Pa_Last, Hits);
             if Remember_Syncope  then
                Words_Mdev (Do_Syncope) := True;
             end if;
@@ -822,7 +822,7 @@ package body Words_Engine.Tricks is
       Line_Number : Integer;
       Word_Number : Integer;
       Xp          : in out Explanations;
-      Pdl_Hits    : in out Dictionary_Hits)
+      Hits        : in out Dictionary_Hits)
    is
       --  Since the chances are 1/1000 that we have one,
       --  Ignore the possibility of two in the same word
@@ -832,15 +832,15 @@ package body Words_Engine.Tricks is
       --  Each attempt looks up a modified spelling, which overwrites PDL;
       --  later passes on W rely on PDL holding W's own hits, so PDL is
       --  always restored on the way out, whether or not a parse was kept
-      Saved_Hits : constant Dictionary_Hits := Pdl_Hits;
+      Saved_Hits : constant Dictionary_Hits := Hits;
 
       procedure Tword (W : String;
                        Pa : in out Parse_Array; Pa_Last : in out Integer) is
          Save_Use_Prefixes : constant Boolean := Words_Mdev (Use_Prefixes);
       begin
          Words_Mdev (Use_Prefixes) := False;
-         Word_Package.Word (W, Pa, Pa_Last, Pdl_Hits);
-         Syncope (W, Pa, Pa_Last, Xp, Pdl_Hits);
+         Word_Package.Word (W, Pa, Pa_Last, Hits);
+         Syncope (W, Pa, Pa_Last, Xp, Hits);
          Words_Mdev (Use_Prefixes) := Save_Use_Prefixes;
       end Tword;
 
@@ -1068,11 +1068,11 @@ package body Words_Engine.Tricks is
             null;
       end case;   --  if on first letter
 
-      Pdl_Hits := Saved_Hits;
+      Hits := Saved_Hits;
 
    exception
       when others  => --  I want to ignore anything that happens in SLURY
-         Pdl_Hits := Saved_Hits;
+         Hits := Saved_Hits;
          Pa_Last := Pa_Save;
          Pa (Pa_Last + 1) := Null_Parse_Record;     --  Just to clear the tries
 

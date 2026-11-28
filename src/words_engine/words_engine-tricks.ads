@@ -25,7 +25,7 @@ package Words_Engine.Tricks is
       Pa      : in out Parse_Array;
       Pa_Last : in out Integer;
       Xp      : in out Explanations;
-      Pdl_Hits : in out Word_Package.Dictionary_Hits);
+      Hits    : in out Word_Package.Dictionary_Hits);
 
    procedure Try_Tricks
      (W           : String;
@@ -34,7 +34,7 @@ package Words_Engine.Tricks is
       Line_Number : Integer;
       Word_Number : Integer;
       Xp          : in out Explanations;
-      Pdl_Hits    : in out Word_Package.Dictionary_Hits);
+      Hits        : in out Word_Package.Dictionary_Hits);
 
    procedure Try_Slury
      (W           : String;
@@ -43,7 +43,7 @@ package Words_Engine.Tricks is
       Line_Number : Integer;
       Word_Number : Integer;
       Xp          : in out Explanations;
-      Pdl_Hits    : in out Word_Package.Dictionary_Hits);
+      Hits        : in out Word_Package.Dictionary_Hits);
 
    procedure Roman_Numerals
      (Input_Word : String;

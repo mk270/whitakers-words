@@ -622,7 +622,7 @@ package body Words_Engine.Word_Package is
    procedure Word (Raw_Word : in String;
                    Pa       : in out Parse_Array;
                    Pa_Last  : in out Integer;
-                   Pdl_Hits : in out Dictionary_Hits)
+                   Hits     : in out Dictionary_Hits)
    is
       Input_Word : constant String  := Lower_Case (Raw_Word);
       Pa_Save    : constant Integer := Pa_Last;
@@ -1171,7 +1171,6 @@ package body Words_Engine.Word_Package is
          --  Correspondence of parts, need EFF for VPAR
          --  The prefixes should be ordered with the longest/most likely first
          Ssa : Stem_Array;
-         Hits : Dictionary_Hits;
          L : Integer :=  0;
 
       begin
@@ -1201,8 +1200,7 @@ package body Words_Engine.Word_Package is
 
                if L > 0  then
                   --  There has been a prefix hit
-                  Search_Dictionaries (Ssa (1 .. L), Pdl_Hits);
-                  Hits := Pdl_Hits;
+                  Search_Dictionaries (Ssa (1 .. L), Hits);
                   --  So run new dictionary search
 
                   if  Hits.Count /= 0     then
@@ -1237,7 +1235,6 @@ package body Words_Engine.Word_Package is
          Pa_Last : in out Integer)
       is
          Ssa : Stem_Array;
-         Hits : Dictionary_Hits;
          L : Integer :=  0;
          Suffix_Hit : Integer := 0;
          --            use TEXT_IO;
@@ -1261,8 +1258,7 @@ package body Words_Engine.Word_Package is
 
             if L > 0  then
                --  There has been a suffix hit
-               Search_Dictionaries (Ssa (1 .. L), Pdl_Hits);
-               Hits := Pdl_Hits;
+               Search_Dictionaries (Ssa (1 .. L), Hits);
                --  So run new dictionary search
                --  For suffixes we allow as many as match
 
@@ -1329,7 +1325,6 @@ package body Words_Engine.Word_Package is
          Sxx : in out Sal)
       is
          J : Integer := 0;
-         Hits : Dictionary_Hits;
          --SXX : SAL;
 
       begin
@@ -1355,13 +1350,12 @@ package body Words_Engine.Word_Package is
          if not Words_Mdev (Do_Only_Fixes)  then
             --  Just bypass main dictionary search
 
-            Search_Dictionaries (Ssa (1 .. Ssa_Max), Pdl_Hits);
+            Search_Dictionaries (Ssa (1 .. Ssa_Max), Hits);
 
          end if;
 
-         --  With Do_Only_Fixes there was no search just above, so this
-         --  is whatever Pdl_Hits last held.
-         Hits := Pdl_Hits;
+         --  With Do_Only_Fixes there was no search just above, so Hits is
+         --  whatever the earlier passes left.
 
          if (((Pa_Last = 0)  and            --  No Uniques or Syncope
            (Hits.Count = 0))  --)   and then    --  No dictionary match
@@ -1418,7 +1412,6 @@ package body Words_Engine.Word_Package is
          De : Dictionary_Entry;
          Mean : Meaning_Type;
          Packon_First_Hit : Boolean := False;
-         Hits : Dictionary_Hits;
          Sl : Sal := (others => Null_Parse_Record);
          Sl_Nulls : constant Sal := (others => Null_Parse_Record);
 
@@ -1487,10 +1480,8 @@ package body Words_Engine.Word_Package is
                   end loop On_Inflects;
 
                   --  Only one stem will emerge
-                  Pdl_Hits.Count := 0;
-                  Search_Dictionaries (Ssa (1 .. 1), Pdl_Hits,
+                  Search_Dictionaries (Ssa (1 .. 1), Hits,
                     Pack_Only);
-                  Hits := Pdl_Hits;
                   --  Now have a PDL, scan for agreement
 
                   Pdl_Loop :
@@ -1570,7 +1561,6 @@ package body Words_Engine.Word_Package is
          Stem_Length  : Integer := 0;
          M : Integer := 0;
          Pr   : Parse_Record;
-         Hits : Dictionary_Hits;
          Sl : Sal := (others => Null_Parse_Record);
 
       begin
@@ -1611,10 +1601,8 @@ package body Words_Engine.Word_Package is
          end loop On_Inflects;
 
          --  Only one stem will emerge
-         Pdl_Hits.Count := 0;
-         Search_Dictionaries (Ssa (1 .. 1), Pdl_Hits,
+         Search_Dictionaries (Ssa (1 .. 1), Hits,
            Qu_Pron_Only);
-         Hits := Pdl_Hits;
          --  Now have a PDL, scan for agreement
 
          Pdl_Loop :
@@ -1664,7 +1652,7 @@ package body Words_Engine.Word_Package is
          --  PDL; later passes on Input_Word rely on PDL holding Input_Word's
          --  own hits, so PDL is always restored, whether or not a parse
          --  was kept
-         Saved_Hits : constant Dictionary_Hits := Pdl_Hits;
+         Saved_Hits : constant Dictionary_Hits := Hits;
          Start_Of_Loop : constant Integer := 5;
          --  4 enclitics     --  Hard number  !!!!!!!!!!!!!!!
          End_Of_Loop : constant Integer := Number_Of_Tackons;
@@ -1679,7 +1667,7 @@ package body Words_Engine.Word_Package is
             begin
                --TEXT_IO.PUT_LINE ("LESS = " & LESS);
                if Less  /= Input_Word  then       --  LESS is less
-                  Word (Less, Pa, Pa_Last, Pdl_Hits);
+                  Word (Less, Pa, Pa_Last, Hits);
 
                   if Pa_Last > Entering_Pa_Last  then
                      --  we have a possible word
@@ -1783,7 +1771,7 @@ package body Words_Engine.Word_Package is
             end Remove_A_Tackon;
          end loop Loop_Over_Tackons;
 
-         Pdl_Hits := Saved_Hits;
+         Hits := Saved_Hits;
       end Try_Tackons;
 
    begin                           --  WORD

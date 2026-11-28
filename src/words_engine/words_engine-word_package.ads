@@ -50,9 +50,6 @@ package Words_Engine.Word_Package is
          Count : Natural := 0;
       end record;
 
-   --  The most recent search's hits, shared by all the passes
-   Pdl_Hits : Dictionary_Hits;
-
    subtype Sal is Parse_Array (1 .. 250);
 
    type Dict_Restriction is (X, Regular, Qu_Pron_Only, Pack_Only);
@@ -91,7 +88,7 @@ package Words_Engine.Word_Package is
 
    procedure Word (Raw_Word : in String;
                    Pa : in out Parse_Array; Pa_Last : in out Integer;
-                   Pdl_Hits : in out Dictionary_Hits);
+                   Hits : in out Dictionary_Hits);
 
    procedure Change_Language (C : Character);
 
