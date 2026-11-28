@@ -86,6 +86,7 @@ package Words_Engine.Word_Package is
       Restriction : Dict_Restriction := Regular);
 
    procedure Search_Dictionaries (Ssa : in Stem_Array_Type;
+                                  Hits : out Dictionary_Hits;
                                   Restriction : Dict_Restriction := Regular);
 
    procedure Word (Raw_Word : in String;

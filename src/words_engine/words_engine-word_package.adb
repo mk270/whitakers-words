@@ -331,6 +331,7 @@ package body Words_Engine.Word_Package is
 
    procedure Dictionary_Search (Ssa : Stem_Array_Type;
                                 D_K : Dictionary_Kind;
+                                Hits : in out Dictionary_Hits;
                                 Restriction : Dict_Restriction := Regular) is
       --  Prepares a PDL list of possible dictionary hits
       --  Search a dictionary (D_K) looking for all stems that match
@@ -388,15 +389,15 @@ package body Words_Engine.Word_Package is
                  (Ds.Part.Pofs = Pron  and then
                  (Ds.Part.Pron.Decl.Which = 1)))
                then
-                  Pdl_Hits.Count := Pdl_Hits.Count + 1;
-                  Pdl_Hits.Items (Pdl_Hits.Count) :=
+                  Hits.Count := Hits.Count + 1;
+                  Hits.Items (Hits.Count) :=
                     Pruned_Dictionary_Item'(Ds, D_K);
                end if;
 
             when Pack_Only  =>
                if Ds.Part.Pofs = Pack  then
-                  Pdl_Hits.Count := Pdl_Hits.Count + 1;
-                  Pdl_Hits.Items (Pdl_Hits.Count) :=
+                  Hits.Count := Hits.Count + 1;
+                  Hits.Items (Hits.Count) :=
                     Pruned_Dictionary_Item'(Ds, D_K);
                end if;
 
@@ -404,14 +405,14 @@ package body Words_Engine.Word_Package is
                if Ds.Part.Pofs = Pron  and then
                  (Ds.Part.Pron.Decl.Which = 1)
                then
-                  Pdl_Hits.Count := Pdl_Hits.Count + 1;
-                  Pdl_Hits.Items (Pdl_Hits.Count) :=
+                  Hits.Count := Hits.Count + 1;
+                  Hits.Items (Hits.Count) :=
                     Pruned_Dictionary_Item'(Ds, D_K);
                end if;
 
             when others =>
-               Pdl_Hits.Count := Pdl_Hits.Count + 1;
-               Pdl_Hits.Items (Pdl_Hits.Count) :=
+               Hits.Count := Hits.Count + 1;
+               Hits.Items (Hits.Count) :=
                  Pruned_Dictionary_Item'(Ds, D_K);
          end case;
 
@@ -520,11 +521,12 @@ package body Words_Engine.Word_Package is
    end Dictionary_Search;
 
    procedure Search_Dictionaries (Ssa : in Stem_Array_Type;
+                                  Hits : out Dictionary_Hits;
                                   Restriction : Dict_Restriction := Regular) is
       use Stem_Io;
       Fc : Character := ' ';
    begin
-      Pdl_Hits := (others => <>);
+      Hits := (others => <>);
       --PUT_LINE ("Search for blank stems");
       --  BDL is always used, so it is loaded initially and not called from disk
       --  Check all stems of the dictionary entry against the reduced stems
@@ -535,8 +537,8 @@ package body Words_Engine.Word_Package is
          --PUT ("HIT on blank stem   I = ");PUT ('1');
          --PUT ("  STEM = ");PUT_LINE (BDL (1).STEM);
          --PDL := new PRUNED_DICTIONARY_ITEM'(BDL (1), GENERAL, PDL);
-         Pdl_Hits.Count := Pdl_Hits.Count + 1;
-         Pdl_Hits.Items (Pdl_Hits.Count) :=
+         Hits.Count := Hits.Count + 1;
+         Hits.Items (Hits.Count) :=
            Pruned_Dictionary_Item'(Bdl (1), General);
       end if;
       --  Now there is only one blank stem (2 of to_be),
@@ -561,8 +563,8 @@ package body Words_Engine.Word_Package is
             --  reduced stems
             --if LOWER_CASE (BDL (I).STEM (1)) = FC  then
             if Equ (Lower_Case (Bdl (I).Stem (1)),  Fc)  then
-               Pdl_Hits.Count := Pdl_Hits.Count + 1;
-               Pdl_Hits.Items (Pdl_Hits.Count) :=
+               Hits.Count := Hits.Count + 1;
+               Hits.Items (Hits.Count) :=
                  Pruned_Dictionary_Item'(Bdl (I), General);
             end if;
          end loop;
@@ -583,7 +585,7 @@ package body Words_Engine.Word_Package is
                Open (Stem_File (D_K), Stem_Io.In_File,
                      Path (Stem_File_Name & '.' & Ext (D_K)));
             end if;
-            Dictionary_Search (Ssa, D_K, Restriction);
+            Dictionary_Search (Ssa, D_K, Hits, Restriction);
             Close (Stem_File (D_K));  --??????
          end if;
       end loop;
@@ -1198,7 +1200,7 @@ package body Words_Engine.Word_Package is
 
                if L > 0  then
                   --  There has been a prefix hit
-                  Search_Dictionaries (Ssa (1 .. L));
+                  Search_Dictionaries (Ssa (1 .. L), Pdl_Hits);
                   Hits := Pdl_Hits;
                   --  So run new dictionary search
 
@@ -1258,7 +1260,7 @@ package body Words_Engine.Word_Package is
 
             if L > 0  then
                --  There has been a suffix hit
-               Search_Dictionaries (Ssa (1 .. L));
+               Search_Dictionaries (Ssa (1 .. L), Pdl_Hits);
                Hits := Pdl_Hits;
                --  So run new dictionary search
                --  For suffixes we allow as many as match
@@ -1352,7 +1354,7 @@ package body Words_Engine.Word_Package is
          if not Words_Mdev (Do_Only_Fixes)  then
             --  Just bypass main dictionary search
 
-            Search_Dictionaries (Ssa (1 .. Ssa_Max));
+            Search_Dictionaries (Ssa (1 .. Ssa_Max), Pdl_Hits);
 
          end if;
 
@@ -1485,7 +1487,7 @@ package body Words_Engine.Word_Package is
 
                   --  Only one stem will emerge
                   Pdl_Hits.Count := 0;
-                  Search_Dictionaries (Ssa (1 .. 1),
+                  Search_Dictionaries (Ssa (1 .. 1), Pdl_Hits,
                     Pack_Only);
                   Hits := Pdl_Hits;
                   --  Now have a PDL, scan for agreement
@@ -1609,7 +1611,7 @@ package body Words_Engine.Word_Package is
 
          --  Only one stem will emerge
          Pdl_Hits.Count := 0;
-         Search_Dictionaries (Ssa (1 .. 1),
+         Search_Dictionaries (Ssa (1 .. 1), Pdl_Hits,
            Qu_Pron_Only);
          Hits := Pdl_Hits;
          --  Now have a PDL, scan for agreement
