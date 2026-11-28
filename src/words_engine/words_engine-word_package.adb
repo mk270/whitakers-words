@@ -39,11 +39,6 @@ package body Words_Engine.Word_Package is
 
    Inflections_Sections_File : Lel_Section_Io.File_Type;
 
-   --  Scaffolding while Pdl is being replaced by passing Dictionary_Hits
-   --  explicitly: the global Pdl as a value.
-   function Current_Hits return Dictionary_Hits is
-     (Items => Pdl, Count => Pdl_Index);
-
    function Meaning_Names_Packon
      (Meaning : String;
       Packon  : String) return Boolean is
@@ -393,27 +388,31 @@ package body Words_Engine.Word_Package is
                  (Ds.Part.Pofs = Pron  and then
                  (Ds.Part.Pron.Decl.Which = 1)))
                then
-                  Pdl_Index := Pdl_Index + 1;
-                  Pdl (Pdl_Index) := Pruned_Dictionary_Item'(Ds, D_K);
+                  Pdl_Hits.Count := Pdl_Hits.Count + 1;
+                  Pdl_Hits.Items (Pdl_Hits.Count) :=
+                    Pruned_Dictionary_Item'(Ds, D_K);
                end if;
 
             when Pack_Only  =>
                if Ds.Part.Pofs = Pack  then
-                  Pdl_Index := Pdl_Index + 1;
-                  Pdl (Pdl_Index) := Pruned_Dictionary_Item'(Ds, D_K);
+                  Pdl_Hits.Count := Pdl_Hits.Count + 1;
+                  Pdl_Hits.Items (Pdl_Hits.Count) :=
+                    Pruned_Dictionary_Item'(Ds, D_K);
                end if;
 
             when Qu_Pron_Only  =>
                if Ds.Part.Pofs = Pron  and then
                  (Ds.Part.Pron.Decl.Which = 1)
                then
-                  Pdl_Index := Pdl_Index + 1;
-                  Pdl (Pdl_Index) := Pruned_Dictionary_Item'(Ds, D_K);
+                  Pdl_Hits.Count := Pdl_Hits.Count + 1;
+                  Pdl_Hits.Items (Pdl_Hits.Count) :=
+                    Pruned_Dictionary_Item'(Ds, D_K);
                end if;
 
             when others =>
-               Pdl_Index := Pdl_Index + 1;
-               Pdl (Pdl_Index) := Pruned_Dictionary_Item'(Ds, D_K);
+               Pdl_Hits.Count := Pdl_Hits.Count + 1;
+               Pdl_Hits.Items (Pdl_Hits.Count) :=
+                 Pruned_Dictionary_Item'(Ds, D_K);
          end case;
 
       end Load_Pdl;
@@ -525,8 +524,7 @@ package body Words_Engine.Word_Package is
       use Stem_Io;
       Fc : Character := ' ';
    begin
-      Pdl := (others => Null_Pruned_Dictionary_Item);
-      Pdl_Index := 0;
+      Pdl_Hits := (others => <>);
       --PUT_LINE ("Search for blank stems");
       --  BDL is always used, so it is loaded initially and not called from disk
       --  Check all stems of the dictionary entry against the reduced stems
@@ -537,8 +535,9 @@ package body Words_Engine.Word_Package is
          --PUT ("HIT on blank stem   I = ");PUT ('1');
          --PUT ("  STEM = ");PUT_LINE (BDL (1).STEM);
          --PDL := new PRUNED_DICTIONARY_ITEM'(BDL (1), GENERAL, PDL);
-         Pdl_Index := Pdl_Index + 1;
-         Pdl (Pdl_Index) := Pruned_Dictionary_Item'(Bdl (1), General);
+         Pdl_Hits.Count := Pdl_Hits.Count + 1;
+         Pdl_Hits.Items (Pdl_Hits.Count) :=
+           Pruned_Dictionary_Item'(Bdl (1), General);
       end if;
       --  Now there is only one blank stem (2 of to_be),
       --  but need not always be so
@@ -562,8 +561,9 @@ package body Words_Engine.Word_Package is
             --  reduced stems
             --if LOWER_CASE (BDL (I).STEM (1)) = FC  then
             if Equ (Lower_Case (Bdl (I).Stem (1)),  Fc)  then
-               Pdl_Index := Pdl_Index + 1;
-               Pdl (Pdl_Index) := Pruned_Dictionary_Item'(Bdl (I), General);
+               Pdl_Hits.Count := Pdl_Hits.Count + 1;
+               Pdl_Hits.Items (Pdl_Hits.Count) :=
+                 Pruned_Dictionary_Item'(Bdl (I), General);
             end if;
          end loop;
       end if;
@@ -1199,7 +1199,7 @@ package body Words_Engine.Word_Package is
                if L > 0  then
                   --  There has been a prefix hit
                   Search_Dictionaries (Ssa (1 .. L));
-                  Hits := Current_Hits;
+                  Hits := Pdl_Hits;
                   --  So run new dictionary search
 
                   if  Hits.Count /= 0     then
@@ -1259,7 +1259,7 @@ package body Words_Engine.Word_Package is
             if L > 0  then
                --  There has been a suffix hit
                Search_Dictionaries (Ssa (1 .. L));
-               Hits := Current_Hits;
+               Hits := Pdl_Hits;
                --  So run new dictionary search
                --  For suffixes we allow as many as match
 
@@ -1357,8 +1357,8 @@ package body Words_Engine.Word_Package is
          end if;
 
          --  With Do_Only_Fixes there was no search just above, so this
-         --  is whatever Pdl last held.
-         Hits := Current_Hits;
+         --  is whatever Pdl_Hits last held.
+         Hits := Pdl_Hits;
 
          if (((Pa_Last = 0)  and            --  No Uniques or Syncope
            (Hits.Count = 0))  --)   and then    --  No dictionary match
@@ -1484,10 +1484,10 @@ package body Words_Engine.Word_Package is
                   end loop On_Inflects;
 
                   --  Only one stem will emerge
-                  Pdl_Index := 0;
+                  Pdl_Hits.Count := 0;
                   Search_Dictionaries (Ssa (1 .. 1),
                     Pack_Only);
-                  Hits := Current_Hits;
+                  Hits := Pdl_Hits;
                   --  Now have a PDL, scan for agreement
 
                   Pdl_Loop :
@@ -1608,10 +1608,10 @@ package body Words_Engine.Word_Package is
          end loop On_Inflects;
 
          --  Only one stem will emerge
-         Pdl_Index := 0;
+         Pdl_Hits.Count := 0;
          Search_Dictionaries (Ssa (1 .. 1),
            Qu_Pron_Only);
-         Hits := Current_Hits;
+         Hits := Pdl_Hits;
          --  Now have a PDL, scan for agreement
 
          Pdl_Loop :
@@ -1661,8 +1661,7 @@ package body Words_Engine.Word_Package is
          --  PDL; later passes on Input_Word rely on PDL holding Input_Word's
          --  own hits, so PDL is always restored, whether or not a parse
          --  was kept
-         Saved_Pdl : constant Pruned_Dictionary_List := Pdl;
-         Saved_Pdl_Index : constant Integer := Pdl_Index;
+         Saved_Hits : constant Dictionary_Hits := Pdl_Hits;
          Start_Of_Loop : constant Integer := 5;
          --  4 enclitics     --  Hard number  !!!!!!!!!!!!!!!
          End_Of_Loop : constant Integer := Number_Of_Tackons;
@@ -1781,8 +1780,7 @@ package body Words_Engine.Word_Package is
             end Remove_A_Tackon;
          end loop Loop_Over_Tackons;
 
-         Pdl := Saved_Pdl;
-         Pdl_Index := Saved_Pdl_Index;
+         Pdl_Hits := Saved_Hits;
       end Try_Tackons;
 
    begin                           --  WORD

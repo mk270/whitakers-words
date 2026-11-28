@@ -827,8 +827,7 @@ package body Words_Engine.Tricks is
       --  Each attempt looks up a modified spelling, which overwrites PDL;
       --  later passes on W rely on PDL holding W's own hits, so PDL is
       --  always restored on the way out, whether or not a parse was kept
-      Saved_Pdl : constant Pruned_Dictionary_List := Pdl;
-      Saved_Pdl_Index : constant Integer := Pdl_Index;
+      Saved_Hits : constant Dictionary_Hits := Pdl_Hits;
 
       procedure Tword (W : String;
                        Pa : in out Parse_Array; Pa_Last : in out Integer) is
@@ -1064,13 +1063,11 @@ package body Words_Engine.Tricks is
             null;
       end case;   --  if on first letter
 
-      Pdl := Saved_Pdl;
-      Pdl_Index := Saved_Pdl_Index;
+      Pdl_Hits := Saved_Hits;
 
    exception
       when others  => --  I want to ignore anything that happens in SLURY
-         Pdl := Saved_Pdl;
-         Pdl_Index := Saved_Pdl_Index;
+         Pdl_Hits := Saved_Hits;
          Pa_Last := Pa_Save;
          Pa (Pa_Last + 1) := Null_Parse_Record;     --  Just to clear the tries
 

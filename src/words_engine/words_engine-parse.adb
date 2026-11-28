@@ -504,14 +504,12 @@ is
       Sypa_Last : Integer := 0;
       --  Syncope looks up other spellings, which overwrites PDL; later
       --  passes on Input_Word rely on PDL holding Input_Word's own hits
-      Saved_Pdl : constant Pruned_Dictionary_List := Pdl;
-      Saved_Pdl_Index : constant Integer := Pdl_Index;
+      Saved_Hits : constant Dictionary_Hits := Pdl_Hits;
    begin
       Clear_Parse_Array (Sypa); -- FIXME: presumably redundant
       if Words_Mdev (Do_Syncope) and not No_Syncope then
          Syncope (Input_Word, Sypa, Sypa_Last, Xp);
-         Pdl := Saved_Pdl;
-         Pdl_Index := Saved_Pdl_Index;
+         Pdl_Hits := Saved_Hits;
 
          --  Make syncope another array to avoid PA-LAST = 0 problems
          Pa_Last := Pa_Last + Sypa_Last;
@@ -539,8 +537,7 @@ is
       --  Each attempt looks up Input_Word less an enclitic, which overwrites
       --  PDL; later passes on Input_Word rely on PDL holding Input_Word's
       --  own hits, so PDL is always restored, whether or not a parse was kept
-      Saved_Pdl : constant Pruned_Dictionary_List := Pdl;
-      Saved_Pdl_Index : constant Integer := Pdl_Index;
+      Saved_Hits : constant Dictionary_Hits := Pdl_Hits;
    begin
       if Have_Done_Enclitic  then
          return;
@@ -610,8 +607,7 @@ is
 
                   Have_Done_Enclitic := True;
                end if;
-               Pdl := Saved_Pdl;
-               Pdl_Index := Saved_Pdl_Index;
+               Pdl_Hits := Saved_Hits;
                return;
             end if;
          end;

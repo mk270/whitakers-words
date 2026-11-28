@@ -42,18 +42,16 @@ package Words_Engine.Word_Package is
    --  Aug 96   QU_PRON max 42, PACK max 54
    --  Jan 97   QU_PRON max 42, PACK max 74  --  Might reduce
 
-   Pdl : Pruned_Dictionary_List := (others => Null_Pruned_Dictionary_Item);
-   Pdl_Index : Integer := 0;
-
-   --  The dictionary entries found for one search: the same contents as
-   --  Pdl and Pdl_Index, but a value that can be returned and passed
-   --  around instead of being left in a global.
+   --  The dictionary entries found by a search
    type Dictionary_Hits is
       record
          Items : Pruned_Dictionary_List :=
            (others => Null_Pruned_Dictionary_Item);
          Count : Natural := 0;
       end record;
+
+   --  The most recent search's hits, shared by all the passes
+   Pdl_Hits : Dictionary_Hits;
 
    subtype Sal is Parse_Array (1 .. 250);
 
