@@ -508,7 +508,7 @@ is
    begin
       Clear_Parse_Array (Sypa); -- FIXME: presumably redundant
       if Words_Mdev (Do_Syncope) and not No_Syncope then
-         Syncope (Input_Word, Sypa, Sypa_Last, Xp);
+         Syncope (Input_Word, Sypa, Sypa_Last, Xp, Pdl_Hits);
          Pdl_Hits := Saved_Hits;
 
          --  Make syncope another array to avoid PA-LAST = 0 problems
@@ -568,7 +568,8 @@ is
 
                if Pa_Last = 0  then
                   Save_Pa_Last := Pa_Last;
-                  Try_Slury (Less, Pa, Pa_Last, Line_Number, Word_Number, Xp);
+                  Try_Slury (Less, Pa, Pa_Last, Line_Number, Word_Number, Xp,
+                    Pdl_Hits);
                   if Save_Pa_Last /= 0   then
                      if (Pa_Last - 1) - Save_Pa_Last = Save_Pa_Last  then
                         Pa_Last := Save_Pa_Last;
@@ -635,7 +636,8 @@ is
               Subtract_Tackon (Try, Tackons (I));
          begin
             if Less  /= Try  then       --  LESS is less
-               Try_Tricks (Less, Trpa, Trpa_Last, Line_Number, Word_Number, Xp);
+               Try_Tricks (Less, Trpa, Trpa_Last, Line_Number, Word_Number,
+                 Xp, Pdl_Hits);
 
                if Trpa_Last > Entering_Trpa_Last  then
                   --  have a possible word
@@ -669,7 +671,8 @@ is
       Word (Input_Word, Pa, Pa_Last, Pdl_Hits);
 
       if Pa_Last = 0  then
-         Try_Slury (Input_Word, Pa, Pa_Last, Line_Number, Word_Number, Xp);
+         Try_Slury (Input_Word, Pa, Pa_Last, Line_Number, Word_Number, Xp,
+           Pdl_Hits);
       end if;
 
       --  Do not SYNCOPE if there is a verb TO_BE or compound already there
@@ -914,7 +917,7 @@ is
             Words_Mode (Do_Tricks) := False;
             --  Turn it off so won't be circular
             Try_Tricks (Input_Word, Trpa, Trpa_Last, Line_Number,
-              Word_Number, Xp);
+              Word_Number, Xp, Pdl_Hits);
             if Trpa_Last = 0  then
                Tricks_Enclitic (Input_Word, Entering_Trpa_Last,
                  Have_Done_Enclitic, Trpa, Trpa_Last, Xp);

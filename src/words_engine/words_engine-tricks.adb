@@ -56,7 +56,8 @@ package body Words_Engine.Tricks is
    procedure Syncope (W       :        String;
                       Pa      : in out Parse_Array;
                       Pa_Last : in out Integer;
-                      Xp      : in out Explanations)
+                      Xp      : in out Explanations;
+                      Pdl_Hits : in out Dictionary_Hits)
    is
       S  : constant String (1 .. W'Length) := Lower_Case (W);
       Pa_Save : constant Integer := Pa_Last;
@@ -256,7 +257,8 @@ package body Words_Engine.Tricks is
       Pa_Last     : in out Integer;
       Line_Number : Integer;
       Word_Number : Integer;
-      Xp          : in out Explanations)
+      Xp          : in out Explanations;
+      Pdl_Hits    : in out Dictionary_Hits)
    is
       --  Since the chances are 1/1000 that we have one,
       --  Ignore the possibility of two in the same word
@@ -268,7 +270,7 @@ package body Words_Engine.Tricks is
                        Pa : in out Parse_Array; Pa_Last : in out Integer) is
       begin
          Word_Package.Word (W, Pa, Pa_Last, Pdl_Hits);
-         Syncope (W, Pa, Pa_Last, Xp);
+         Syncope (W, Pa, Pa_Last, Xp, Pdl_Hits);
       end Tword;
 
       procedure Flip (X1, X2 : String; Explanation : String := "") is
@@ -819,7 +821,8 @@ package body Words_Engine.Tricks is
       Pa_Last     : in out Integer;
       Line_Number : Integer;
       Word_Number : Integer;
-      Xp          : in out Explanations)
+      Xp          : in out Explanations;
+      Pdl_Hits    : in out Dictionary_Hits)
    is
       --  Since the chances are 1/1000 that we have one,
       --  Ignore the possibility of two in the same word
@@ -837,7 +840,7 @@ package body Words_Engine.Tricks is
       begin
          Words_Mdev (Use_Prefixes) := False;
          Word_Package.Word (W, Pa, Pa_Last, Pdl_Hits);
-         Syncope (W, Pa, Pa_Last, Xp);
+         Syncope (W, Pa, Pa_Last, Xp, Pdl_Hits);
          Words_Mdev (Use_Prefixes) := Save_Use_Prefixes;
       end Tword;
 
