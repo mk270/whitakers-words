@@ -1406,6 +1406,7 @@ package body Words_Engine.Word_Package is
          De : Dictionary_Entry;
          Mean : Meaning_Type;
          Packon_First_Hit : Boolean := False;
+         Hits : Dictionary_Hits;
          Sl : Sal := (others => Null_Parse_Record);
          Sl_Nulls : constant Sal := (others => Null_Parse_Record);
 
@@ -1477,10 +1478,11 @@ package body Words_Engine.Word_Package is
                   Pdl_Index := 0;
                   Search_Dictionaries (Ssa (1 .. 1),
                     Pack_Only);
+                  Hits := Current_Hits;
                   --  Now have a PDL, scan for agreement
 
                   Pdl_Loop :
-                  for J in 1 .. Pdl_Index  loop
+                  for J in 1 .. Hits.Count  loop
                      --  Go through all dictionary hits to see
                      --  M used here where I is used in REDUCE,
                      --  maybe make consistent
@@ -1491,16 +1493,16 @@ package body Words_Engine.Word_Package is
                         --  Over all inflection hits
                         --  if this stem is possible
                         --  call up the meaning to check for "(w/-"
-                        Dict_IO.Set_Index (Dict_File (Pdl (J).D_K),
-                          Pdl (J).Ds.MNPC);
-                        Dict_IO.Read (Dict_File (Pdl (J).D_K), De);
+                        Dict_IO.Set_Index (Dict_File (Hits.Items (J).D_K),
+                          Hits.Items (J).Ds.MNPC);
+                        Dict_IO.Read (Dict_File (Hits.Items (J).D_K), De);
                         Mean := De.Mean;
 
                         --  Does attached PACKON agree
                         if Meaning_Names_Packon
                           (Trim (Mean), Trim (Packons (K).Tack))
                         then
-                           if Pdl (J).Ds.Part.Pack.Decl =
+                           if Hits.Items (J).Ds.Part.Pack.Decl =
                              Sl (M).IR.Qual.Pron.Decl
                            then  --  or
                               if Packon_First_Hit then
@@ -1519,7 +1521,7 @@ package body Words_Engine.Word_Package is
                                  Qual => (
                                   Pofs => Pron,
                                   Pron => (
-                                   Pdl (J).Ds.Part.Pack.Decl,
+                                   Hits.Items (J).Ds.Part.Pack.Decl,
                                    Sl (M).IR.Qual.Pron.Of_Case,
                                    Sl (M).IR.Qual.Pron.Number,
                                    Sl (M).IR.Qual.Pron.Gender)),
@@ -1527,8 +1529,8 @@ package body Words_Engine.Word_Package is
                                  Ending => Sl (M).IR.Ending,
                                  Age => Sl (M).IR.Age,
                                  Freq => Sl (M).IR.Freq),
-                                D_K => Pdl (J).D_K,
-                                MNPC => Pdl (J).Ds.MNPC);
+                                D_K => Hits.Items (J).D_K,
+                                MNPC => Hits.Items (J).Ds.MNPC);
                               --end if;
                            end if;
                         end if;
@@ -1556,6 +1558,7 @@ package body Words_Engine.Word_Package is
          Stem_Length  : Integer := 0;
          M : Integer := 0;
          Pr   : Parse_Record;
+         Hits : Dictionary_Hits;
          Sl : Sal := (others => Null_Parse_Record);
 
       begin
@@ -1599,17 +1602,20 @@ package body Words_Engine.Word_Package is
          Pdl_Index := 0;
          Search_Dictionaries (Ssa (1 .. 1),
            Qu_Pron_Only);
+         Hits := Current_Hits;
          --  Now have a PDL, scan for agreement
 
          Pdl_Loop :
-         for J in 1 .. Pdl_Index  loop
+         for J in 1 .. Hits.Count  loop
             --  Go through all dictionary hits to see
             M := 1;
 
             Sl_Loop :
             while Sl (M) /= Null_Parse_Record  loop
                --  Over all inflection hits
-               if Pdl (J).Ds.Part.Pron.Decl = Sl (M).IR.Qual.Pron.Decl then
+               if Hits.Items (J).Ds.Part.Pron.Decl =
+                 Sl (M).IR.Qual.Pron.Decl
+               then
                   Pa_Last := Pa_Last + 1;
                   Pa (Pa_Last) := (
                     Stem => Sl (M).Stem,
@@ -1617,7 +1623,7 @@ package body Words_Engine.Word_Package is
                      Qual => (
                       Pofs => Pron,
                       Pron => (
-                       Pdl (J).Ds.Part.Pron.Decl,
+                       Hits.Items (J).Ds.Part.Pron.Decl,
                        Sl (M).IR.Qual.Pron.Of_Case,
                        Sl (M).IR.Qual.Pron.Number,
                        Sl (M).IR.Qual.Pron.Gender)),
@@ -1625,8 +1631,8 @@ package body Words_Engine.Word_Package is
                      Ending => Sl (M).IR.Ending,
                      Age => Sl (M).IR.Age,
                      Freq => Sl (M).IR.Freq),
-                    D_K => Pdl (J).D_K,
-                    MNPC => Pdl (J).Ds.MNPC);
+                    D_K => Hits.Items (J).D_K,
+                    MNPC => Hits.Items (J).Ds.MNPC);
                end if;
                M := M + 1;
 
