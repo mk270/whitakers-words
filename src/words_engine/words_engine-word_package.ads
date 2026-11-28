@@ -45,6 +45,16 @@ package Words_Engine.Word_Package is
    Pdl : Pruned_Dictionary_List := (others => Null_Pruned_Dictionary_Item);
    Pdl_Index : Integer := 0;
 
+   --  The dictionary entries found for one search: the same contents as
+   --  Pdl and Pdl_Index, but a value that can be returned and passed
+   --  around instead of being left in a global.
+   type Dictionary_Hits is
+      record
+         Items : Pruned_Dictionary_List :=
+           (others => Null_Pruned_Dictionary_Item);
+         Count : Natural := 0;
+      end record;
+
    subtype Sal is Parse_Array (1 .. 250);
 
    type Dict_Restriction is (X, Regular, Qu_Pron_Only, Pack_Only);
