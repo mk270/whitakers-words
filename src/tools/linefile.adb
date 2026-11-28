@@ -36,7 +36,8 @@ begin
    Put_Line ("Takes a DICTFILE.D_K and produces a DICTLINE.D_K");
    Put ("What dictionary to convert, GENERAL or SPECIAL  (Reply G or S) =>");
    Get_Line (Line, Last);
-   if Last > 0  then
+   --  An all-blank reply has nothing to index, so treat it as empty
+   if Last > 0 and then Trim (Line (1 .. Last))'Length > 0 then
       if Trim (Line (1 .. Last))(1) = 'G'  or else
         Trim (Line (1 .. Last))(1) = 'g'
       then

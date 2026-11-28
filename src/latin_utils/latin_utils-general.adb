@@ -32,7 +32,8 @@ package body Latin_Utils.General is
       Ada.Text_IO.Put
          ("What dictionary to use, GENERAL or SPECIAL (Reply G or S) =>");
       Ada.Text_IO.Get_Line (Line, Last);
-      if Last > 0  then
+      --  An all-blank reply has nothing to index, so treat it as empty
+      if Last > 0 and then Trim (Line (Line'First .. Last))'Length > 0 then
          if Trim (Line (Line'First .. Last))(1) = 'G' or else
             Trim (Line (Line'First .. Last))(1) = 'g'
          then
