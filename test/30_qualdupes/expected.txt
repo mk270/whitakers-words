@@ -69,4 +69,47 @@ malum, mali  N (2nd) N   [XXXDX]    lesser
 apple; fruit; lemon; quince;
 evil, mischief; disaster, misfortune, calamity, plague; punishment; harm/hurt;
 
+prae                 PREFIX                             
+pre-, before -, in front of -; forth; very -, - completely, - thorughly;
+in                   SUFFIX                             
+-ine; -in; of, pertaining/belonging to; connected with; derived/coming from;
+divin.e              ADJ    1 1 VOC S M POS             
+diva, divae  N (1st) F   [XXXDX]    lesser
+goddess;
+divus, divi  N (2nd) M   [XXXAX]  
+god;
+divum, divi  N (2nd) N   [XXXDX]    lesser
+sky, open air; [sub divo => in the open air];
+prae                 PREFIX                             
+pre-, before -, in front of -; forth; very -, - completely, - thorughly;
+divin.e              N      2 1 VOC S M                 
+divinus, divini  N (2nd) M   [XXXDX]    lesser
+prophet;
+divin.e              ADJ    1 1 VOC S M POS             
+divinus, divina -um, divinior -or -us, divinissimus -a -um  ADJ   [XXXAX]  
+divine, of a deity/god, godlike; sacred; divinely inspired, prophetic; natural;
+e                    SUFFIX                             
+-ly; -ily;  Converting ADJ to ADV
+divin.e              ADV    POS                         
+divinus, divina -um, divinior -or -us, divinissimus -a -um  ADJ   [XXXAX]  
+divine, of a deity/god, godlike; sacred; divinely inspired, prophetic; natural;
+prae                 PREFIX                             
+pre-, before -, in front of -; forth; very -, - completely, - thorughly;
+e                    SUFFIX                             
+divin.e              ADV    POS                         
+divus, divi  N (2nd) M   [XXXAX]  
+god;
+prae                 PREFIX                             
+pre-, before -, in front of -; forth; very -, - completely, - thorughly;
+e                    SUFFIX                             
+divin.e              ADV    POS                         
+divus, divi  N (2nd) M   [XXXAX]  
+god;
+prae                 PREFIX                             
+pre-, before -, in front of -; forth; very -, - completely, - thorughly;
+e                    SUFFIX                             
+divin.e              ADV    POS                         
+divus, divi  N (2nd) M   [XXXAX]  
+god;
+
 

@@ -702,6 +702,9 @@ package body Words_Engine.List_Package is
            (Pa (I).IR.Qual.Adj.Comparison = Super)))
          then
             J := I;
+            --  Positions found for an earlier match must not carry over
+            J1 := 0;
+            J2 := 0;
 
             while J >=  Pa'First  loop  --Back through other ADJ cases
                if Pa (J).IR.Qual.Pofs /= Adj  then
