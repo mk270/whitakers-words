@@ -39,6 +39,11 @@ package body Words_Engine.Word_Package is
 
    Inflections_Sections_File : Lel_Section_Io.File_Type;
 
+   --  Scaffolding while Pdl is being replaced by passing Dictionary_Hits
+   --  explicitly: the global Pdl as a value.
+   function Current_Hits return Dictionary_Hits is
+     (Items => Pdl, Count => Pdl_Index);
+
    function Meaning_Names_Packon
      (Meaning : String;
       Packon  : String) return Boolean is
@@ -747,6 +752,7 @@ package body Words_Engine.Word_Package is
 
       procedure Reduce_Stem_List
         (Sl : in Sal;
+         Hits : in Dictionary_Hits;
          Sxx : in out Sal;
          --  Need in out if want to print it at the end
          --procedure REDUCE_STEM_LIST (SL : in SAL; SXX : out SAL;
@@ -805,14 +811,15 @@ package body Words_Engine.Word_Package is
          M := 0;
 
          On_Pdl :
-         for J in 1 .. Pdl_Index  loop
+         for J in 1 .. Hits.Count  loop
 
-            Pdl_Part := Pdl (J).Ds.Part;
-            Pdl_Key := Pdl (J).Ds.Key;
-            MNPC_Part := Pdl (J).Ds.MNPC;
+            Pdl_Part := Hits.Items (J).Ds.Part;
+            Pdl_Key := Hits.Items (J).Ds.Key;
+            MNPC_Part := Hits.Items (J).Ds.MNPC;
 
             --  Is there any point in going through the process for this PDL
-            Pdl_P  := Pdl (J).Ds.Part.Pofs;  --  Used only for FIX logic below
+            --  Used only for FIX logic below
+            Pdl_P  := Hits.Items (J).Ds.Part.Pofs;
 
             --  If there is no SUFFIX then carry on
             if Suffix = Null_Suffix_Item then
@@ -877,7 +884,7 @@ package body Words_Engine.Word_Package is
             --  SUFFIX and PREFIX either agree or don't exist
             --  (agrees with everything)
             Ls := Len (Add_Suffix
-              (Add_Prefix (Pdl (J).Ds.Stem, Prefix), Suffix));
+              (Add_Prefix (Hits.Items (J).Ds.Stem, Prefix), Suffix));
             On_Sl :
             for I in Sl'Range loop
                exit On_Sl when Sl (I) = Null_Parse_Record;
@@ -921,7 +928,7 @@ package body Words_Engine.Word_Package is
                             Ending => Sl (I).IR.Ending,
                             Age => Sl (I).IR.Age,
                             Freq => Sl (I).IR.Freq),
-                           D_K => Pdl (J).D_K,
+                           D_K => Hits.Items (J).D_K,
                            MNPC => MNPC_Part);
 
                      elsif Pdl_Part.Pofs = Pron and then
@@ -945,7 +952,7 @@ package body Words_Engine.Word_Package is
                             Ending => Sl (I).IR.Ending,
                             Age => Sl (I).IR.Age,
                             Freq => Sl (I).IR.Freq),
-                           D_K => Pdl (J).D_K,
+                           D_K => Hits.Items (J).D_K,
                            MNPC => MNPC_Part);
 
                      elsif (Pdl_Part.Pofs = Adj) and then
@@ -981,7 +988,7 @@ package body Words_Engine.Word_Package is
                             Ending => Sl (I).IR.Ending,
                             Age => Sl (I).IR.Age,
                             Freq => Sl (I).IR.Freq),
-                           D_K => Pdl (J).D_K,
+                           D_K => Hits.Items (J).D_K,
                            MNPC => MNPC_Part);
 
                      elsif (Pdl_Part.Pofs = Num) and then
@@ -1013,7 +1020,7 @@ package body Words_Engine.Word_Package is
                             Ending => Sl (I).IR.Ending,
                             Age => Sl (I).IR.Age,
                             Freq => Sl (I).IR.Freq),
-                           D_K => Pdl (J).D_K,
+                           D_K => Hits.Items (J).D_K,
                            MNPC => MNPC_Part);
 
                      elsif (Pdl_Part.Pofs = Adv) and then
@@ -1043,7 +1050,7 @@ package body Words_Engine.Word_Package is
                             Ending => Sl (I).IR.Ending,
                             Age => Sl (I).IR.Age,
                             Freq => Sl (I).IR.Freq),
-                           D_K => Pdl (J).D_K,
+                           D_K => Hits.Items (J).D_K,
                            MNPC => MNPC_Part);
 
                      elsif Pdl_Part.Pofs = V then
@@ -1067,7 +1074,7 @@ package body Words_Engine.Word_Package is
                                Ending => Sl (I).IR.Ending,
                                Age => Sl (I).IR.Age,
                                Freq => Sl (I).IR.Freq),
-                              D_K => Pdl (J).D_K,
+                              D_K => Hits.Items (J).D_K,
                               MNPC => MNPC_Part);
 
                         elsif Sl (I).IR.Qual.Pofs = Vpar   and then
@@ -1090,7 +1097,7 @@ package body Words_Engine.Word_Package is
                                Ending => Sl (I).IR.Ending,
                                Age => Sl (I).IR.Age,
                                Freq => Sl (I).IR.Freq),
-                              D_K => Pdl (J).D_K,
+                              D_K => Hits.Items (J).D_K,
                               MNPC => MNPC_Part);
 
                         elsif Sl (I).IR.Qual.Pofs = Supine   and then
@@ -1112,7 +1119,7 @@ package body Words_Engine.Word_Package is
                                Ending => Sl (I).IR.Ending,
                                Age => Sl (I).IR.Age,
                                Freq => Sl (I).IR.Freq),
-                              D_K => Pdl (J).D_K,
+                              D_K => Hits.Items (J).D_K,
                               MNPC => MNPC_Part);
                         end if;
 
@@ -1123,21 +1130,21 @@ package body Words_Engine.Word_Package is
                         M := M + 1;
                         Sxx (M) :=
                           (Subtract_Prefix (Sl (I).Stem, Prefix), Sl (I).IR,
-                          Pdl (J).D_K, MNPC_Part);
+                          Hits.Items (J).D_K, MNPC_Part);
 
                      elsif Pdl_Part.Pofs = Conj then
                         --PUT (" HIT  CONJ  ");
                         M := M + 1;
                         Sxx (M) :=
                           (Subtract_Prefix (Sl (I).Stem, Prefix), Sl (I).IR,
-                          Pdl (J).D_K, MNPC_Part);
+                          Hits.Items (J).D_K, MNPC_Part);
 
                      elsif Pdl_Part.Pofs = Interj then
                         --PUT (" HIT  INTERJ ");
                         M := M + 1;
                         Sxx (M) :=
                           (Subtract_Prefix (Sl (I).Stem, Prefix), Sl (I).IR,
-                          Pdl (J).D_K, MNPC_Part);
+                          Hits.Items (J).D_K, MNPC_Part);
 
                      end if;
 
@@ -1195,7 +1202,8 @@ package body Words_Engine.Word_Package is
 
                   if  Pdl_Index /= 0     then
                      --  Dict search was successful
-                     Reduce_Stem_List (Sx, Sxx, Prefixes (I), Suffix);
+                     Reduce_Stem_List
+                       (Sx, Current_Hits, Sxx, Prefixes (I), Suffix);
 
                      if Sxx (1) /= Null_Parse_Record  then
                         --  There is reduced stem result
@@ -1255,7 +1263,8 @@ package body Words_Engine.Word_Package is
                   --  Dict search was successful
                   Suffix_Hit := I;
 
-                  Reduce_Stem_List (Sx, Sxx, Null_Prefix_Item, Suffixes (I));
+                  Reduce_Stem_List
+                    (Sx, Current_Hits, Sxx, Null_Prefix_Item, Suffixes (I));
 
                   if Sxx (1) /= Null_Parse_Record  then
                      --  There is reduced stem result
@@ -1370,7 +1379,8 @@ package body Words_Engine.Word_Package is
                end if;       --  Suffix failed
             end if;       --  Suffix failed
          else
-            Reduce_Stem_List (Sx, Sxx, Null_Prefix_Item, Null_Suffix_Item);
+            Reduce_Stem_List
+              (Sx, Current_Hits, Sxx, Null_Prefix_Item, Null_Suffix_Item);
             if Pa_Last = 0  and then  Sxx (1) = Null_Parse_Record  then
                --------------
                if Words_Mode (Do_Fixes)  then
