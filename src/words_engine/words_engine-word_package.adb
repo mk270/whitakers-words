@@ -1168,6 +1168,7 @@ package body Words_Engine.Word_Package is
          --  Correspondence of parts, need EFF for VPAR
          --  The prefixes should be ordered with the longest/most likely first
          Ssa : Stem_Array;
+         Hits : Dictionary_Hits;
          L : Integer :=  0;
 
       begin
@@ -1198,12 +1199,13 @@ package body Words_Engine.Word_Package is
                if L > 0  then
                   --  There has been a prefix hit
                   Search_Dictionaries (Ssa (1 .. L));
+                  Hits := Current_Hits;
                   --  So run new dictionary search
 
-                  if  Pdl_Index /= 0     then
+                  if  Hits.Count /= 0     then
                      --  Dict search was successful
                      Reduce_Stem_List
-                       (Sx, Current_Hits, Sxx, Prefixes (I), Suffix);
+                       (Sx, Hits, Sxx, Prefixes (I), Suffix);
 
                      if Sxx (1) /= Null_Parse_Record  then
                         --  There is reduced stem result
@@ -1232,6 +1234,7 @@ package body Words_Engine.Word_Package is
          Pa_Last : in out Integer)
       is
          Ssa : Stem_Array;
+         Hits : Dictionary_Hits;
          L : Integer :=  0;
          Suffix_Hit : Integer := 0;
          --            use TEXT_IO;
@@ -1256,15 +1259,16 @@ package body Words_Engine.Word_Package is
             if L > 0  then
                --  There has been a suffix hit
                Search_Dictionaries (Ssa (1 .. L));
+               Hits := Current_Hits;
                --  So run new dictionary search
                --  For suffixes we allow as many as match
 
-               if Pdl_Index /= 0 then
+               if Hits.Count /= 0 then
                   --  Dict search was successful
                   Suffix_Hit := I;
 
                   Reduce_Stem_List
-                    (Sx, Current_Hits, Sxx, Null_Prefix_Item, Suffixes (I));
+                    (Sx, Hits, Sxx, Null_Prefix_Item, Suffixes (I));
 
                   if Sxx (1) /= Null_Parse_Record  then
                      --  There is reduced stem result
@@ -1322,6 +1326,7 @@ package body Words_Engine.Word_Package is
          Sxx : in out Sal)
       is
          J : Integer := 0;
+         Hits : Dictionary_Hits;
          --SXX : SAL;
 
       begin
@@ -1351,8 +1356,12 @@ package body Words_Engine.Word_Package is
 
          end if;
 
+         --  With Do_Only_Fixes there was no search just above, so this
+         --  is whatever Pdl last held.
+         Hits := Current_Hits;
+
          if (((Pa_Last = 0)  and            --  No Uniques or Syncope
-           (Pdl_Index = 0))  --)   and then    --  No dictionary match
+           (Hits.Count = 0))  --)   and then    --  No dictionary match
            or Words_Mdev (Do_Fixes_Anyway))  and then
            Words_Mode (Do_Fixes)
          then
@@ -1380,7 +1389,7 @@ package body Words_Engine.Word_Package is
             end if;       --  Suffix failed
          else
             Reduce_Stem_List
-              (Sx, Current_Hits, Sxx, Null_Prefix_Item, Null_Suffix_Item);
+              (Sx, Hits, Sxx, Null_Prefix_Item, Null_Suffix_Item);
             if Pa_Last = 0  and then  Sxx (1) = Null_Parse_Record  then
                --------------
                if Words_Mode (Do_Fixes)  then
