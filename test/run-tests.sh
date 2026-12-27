@@ -27,12 +27,19 @@ create-tmp () {
     ref=$TMP
 }
 
+create-tmpdir () {
+    declare -n ref=$1
+    local TMP=$(mktemp -d 2>/dev/null || mktemp -d -t tmp)
+    register-tmp "$TMP"
+    ref=$TMP
+}
+
 # For belt-and-braces reasons, we try to delete all the temp files
 # here as well
 cleanup () {
     local exit_val=$?
     for t in ${tmpfiles[@]}; do
-        rm -f -- $t || true
+        rm -rf -- $t || true
     done
     exit $exit_val
 }
@@ -90,9 +97,48 @@ all-test-names () {
     done
 }
 
+# A local dictionary, DICT.LOC, in the data directory must be loaded.
+#
+# The data directory is given as an absolute path, and the program is
+# run from another directory, which is where it creates the indexes of
+# the local dictionary.
+run-local-dict-test () {
+    local test_name=local_dict
+    local root=$PWD
+
+    create-tmpdir TMP_DATADIR
+    create-tmpdir TMP_WORKDIR
+    create-tmp TMP_TRANSCRIPT
+
+    for f in *.GEN *.SEC *.LAT ${CONF}; do
+        ln -s "$root/$f" "$TMP_DATADIR/$f"
+    done
+    printf '%s\n' 'xyzzy xyzzy' 'N 2 1 M T X X X X X' 'local test word' \
+        > "$TMP_DATADIR/DICT.LOC"
+
+    (cd "$TMP_WORKDIR" &&
+         printf 'xyzzyus\n\n\n' |
+             WHITAKERS_WORDS_DATADIR=$TMP_DATADIR "$root/$PROG") \
+        > $TMP_TRANSCRIPT
+
+    if grep -q -F 'xyzzyus, xyzzyi  N (2nd) M' $TMP_TRANSCRIPT &&
+       grep -q -F 'local test word' $TMP_TRANSCRIPT
+    then
+        report-result $test_name PASS
+    else
+        cat $TMP_TRANSCRIPT >&2
+        report-result $test_name FAIL
+        failed=1
+    fi
+
+    rm -f -- $TMP_TRANSCRIPT
+}
+
 # Main test(s)
 for name in $(all-test-names); do
     run-test $name
 done
+
+run-local-dict-test
 
 exit $failed
