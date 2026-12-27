@@ -1940,7 +1940,7 @@ package body Words_Engine.Word_Package is
          --  If the above does not exception out, we can load LOC
          Preface.Put ("LOCAL ");
          Dict_Loc := Null_Dictionary;
-         Load_Dictionary (Dict_Loc, Dict_Path);
+         Load_Dictionary (Dict_Loc, Dictionary_File_Name & ".LOC");
          --  Need to carry LOC through consistently on LOAD_D and LOAD_D_FILE
          Load_Stem_File (Local);
          Dictionary_Available (Local) := True;
